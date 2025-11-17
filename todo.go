@@ -4,11 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"strconv"
-	"time"
-	"strings"
 	"sort"
-	
+	"strconv"
+	"strings"
+	"time"
+
 	"github.com/aquasecurity/table"
 )
 
@@ -23,33 +23,37 @@ type Todos []Todo
 
 func (todos *Todos) add(title string) {
 	tasks := strings.Split(title, "\n")
+	//Reverting order to have list of subtasks
+	for i, j := 0, len(tasks)-1; i < j; i, j = i+1, j-1 {
+		tasks[i], tasks[j] = tasks[j], tasks[i]
+	}
 	todo := Todo{}
 	for _, task := range tasks {
 		todo = Todo{
-			Title: task,
-			Completed: false,
-			CreatedAt: time.Now(),
+			Title:       task,
+			Completed:   false,
+			CreatedAt:   time.Now(),
 			CompletedAt: nil,
 		}
 		*todos = append(*todos, todo)
 	}
-	todos.sortByCompletion()	
+	todos.sortByCompletion()
 }
 
-func (todos *Todos) sortByCompletion(){
-	sort.Slice(*todos,func(i,j int) bool {
+func (todos *Todos) sortByCompletion() {
+	sort.Slice(*todos, func(i, j int) bool {
 		jCompleted := (*todos)[j].Completed
 		iCompleted := (*todos)[i].Completed
 		if jCompleted && !iCompleted {
 			return true
 		}
-		
+
 		jDateCreated := (*todos)[j].CreatedAt
 		iDateCreated := (*todos)[i].CreatedAt
-		if jCompleted == iCompleted && !jCompleted && iDateCreated.After(jDateCreated){
+		if jCompleted == iCompleted && !jCompleted && iDateCreated.After(jDateCreated) {
 			return true
 		}
-		
+
 		iDateCompleted := *(*todos)[i].CompletedAt
 		jDateCompleted := *(*todos)[j].CompletedAt
 		if jCompleted == iCompleted && jCompleted && iDateCompleted.After(jDateCompleted) {
@@ -58,7 +62,7 @@ func (todos *Todos) sortByCompletion(){
 
 		return false
 	})
-	
+
 }
 
 func (todos *Todos) validateIndex(index int) error {
@@ -116,7 +120,7 @@ func (todos *Todos) edit(index int, title string) error {
 }
 
 func (todos *Todos) clear() {
-	for i := len(*todos)-1; i >= 0; i-- {
+	for i := len(*todos) - 1; i >= 0; i-- {
 		if (*todos)[i].Completed {
 			todos.delete(i)
 		}
@@ -147,7 +151,7 @@ func (todos *Todos) print() {
 		}
 		tab.AddRow(strconv.Itoa(index), t.Title, completed, t.CreatedAt.Format(time.RFC1123), completedAt)
 	}
-	completedPercentage := ((completedCount * 100)/len(*todos))
-	tab.SetFooters("","","","Completion percentage:",fmt.Sprintf("%d%%",completedPercentage))
+	completedPercentage := ((completedCount * 100) / len(*todos))
+	tab.SetFooters("", "", "", "Completion percentage:", fmt.Sprintf("%d%%", completedPercentage))
 	tab.Render()
 }

@@ -3,9 +3,9 @@ package main
 import (
 	"flag"
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
-	"os"
 )
 
 type CmdFlags struct {
@@ -51,8 +51,8 @@ func (cf *CmdFlags) Execute(todos *Todos) {
 			fmt.Println("Error: invalid index for edit.")
 			os.Exit(1)
 		}
-		
-		todos.edit(index,parts[1])
+
+		todos.edit(index, parts[1])
 		todos.print()
 	case cf.Toggle != -1:
 		todos.toggle(cf.Toggle)
@@ -67,6 +67,6 @@ func (cf *CmdFlags) Execute(todos *Todos) {
 		fmt.Println("Invalid command")
 	}
 	// if cf.List {
-		// todos.print()
+	// todos.print()
 	// }
 }
